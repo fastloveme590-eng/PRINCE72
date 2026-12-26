@@ -34,23 +34,23 @@ import time
 import wave
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-PROFILE_DIR = os.path.join(BASE_DIR, "messenger_browser_profile_4")
+PROFILE_DIR = os.path.join(BASE_DIR, "messenger_browser_profile_2")
 MAIN_RAW_SHARED = os.path.join(BASE_DIR, "call_main_raw.wav")
 MAIN_RAW_OWN = os.path.join(BASE_DIR, "call_main_raw_2.wav")
 MAIN_RAW = MAIN_RAW_OWN if os.path.exists(MAIN_RAW_OWN) else MAIN_RAW_SHARED
 BG_RAW_SHARED = os.path.join(BASE_DIR, "call_bg_raw.wav")
 BG_RAW_OWN = os.path.join(BASE_DIR, "call_bg_raw_2.wav")
 BG_RAW = BG_RAW_OWN if os.path.exists(BG_RAW_OWN) else BG_RAW_SHARED
-STATE_FILE = os.path.join(BASE_DIR, "call_audio_state_4.json")
+STATE_FILE = os.path.join(BASE_DIR, "call_audio_state_2.json")
 
-AUDIO_SOCK = "/tmp/siyam_audio_4.sock"
+AUDIO_SOCK = "/tmp/siyam_audio_2.sock"
 DAEMON_LOG = "/tmp/siyam_audio_daemon_4.log"
 DAEMON_PID_FILE = os.path.join(BASE_DIR, ".msg_audio_daemon_4.pid")
 BROWSER_CMD_FILE = "/tmp/siyam_browser_cmd_4.json"
 BROWSER_RES_FILE = "/tmp/siyam_browser_res_4.json"
 
-SINK_NAME = "SiyamSink4"
-SOURCE_NAME = "SiyamVirtualMic4"
+SINK_NAME = "SiyamSink2"
+SOURCE_NAME = "SiyamVirtualMic2"
 START_URL = "https://www.facebook.com/messages/"
 
 SR = 48000
@@ -232,7 +232,7 @@ def lock_pa_volumes():
     _run_quiet(["pactl", "set-sink-volume", SINK_NAME, "100%"])
     _run_quiet(["pactl", "set-source-mute", SOURCE_NAME, "0"])
     _run_quiet(["pactl", "set-source-volume", SOURCE_NAME, "100%"])
-    _run_quiet(["pactl", "set-sink-mute", "SiyamBrowserOut4", "1"])
+    _run_quiet(["pactl", "set-sink-mute", "SiyamBrowserOut2", "1"])
     sinks_out = subprocess.getoutput("pactl list short sinks 2>/dev/null")
     sink_ids = {p[0] for p in (ln.split() for ln in sinks_out.splitlines()) if len(p) >= 2 and p[1] == SINK_NAME}
     for ln in subprocess.getoutput("pactl list short sink-inputs 2>/dev/null").splitlines():
@@ -288,8 +288,8 @@ def ensure_virtual_mic():
             )
 
     _sinks_now = subprocess.getoutput("pactl list short sinks 2>/dev/null")
-    if not any(len(p.split()) >= 2 and p.split()[1] == "SiyamBrowserOut4" for p in _sinks_now.splitlines()):
-        _run_quiet(["pactl", "load-module", "module-null-sink", "sink_name=SiyamBrowserOut4", "sink_properties=device.description=SiyamBrowserOut4"])
+    if not any(len(p.split()) >= 2 and p.split()[1] == "SiyamBrowserOut2" for p in _sinks_now.splitlines()):
+        _run_quiet(["pactl", "load-module", "module-null-sink", "sink_name=SiyamBrowserOut2", "sink_properties=device.description=SiyamBrowserOut2"])
     # Isolated ID 2: do NOT override global default sink/source
     lock_pa_volumes()
 
@@ -1385,15 +1385,15 @@ def do_hangup(ctx, force: bool = False) -> dict:
     }
 
 
-def open_messenger_browser(display: str = ":102"):
-    """Opens persistent Playwright Chromium bound to SiyamVirtualMic."""
+def open_messenger_browser(display: str = ":100"):
+    """Opens persistent Playwright Chromium bound to SiyamVirtualMic2."""
     from playwright.sync_api import sync_playwright
 
     ensure_virtual_mic()
     os.makedirs(PROFILE_DIR, exist_ok=True)
     env = os.environ.copy()
     env["DISPLAY"] = display
-    env["PULSE_SINK"] = "SiyamBrowserOut4"
+    env["PULSE_SINK"] = "SiyamBrowserOut2"
     env["PULSE_SOURCE"] = SOURCE_NAME
 
     last_cmd_id = None
@@ -1510,7 +1510,7 @@ def main():
     action = sys.argv[1].lower()
     if action == "login":
         ensure_daemon()
-        open_messenger_browser(os.environ.get("DISPLAY", ":102"))
+        open_messenger_browser(os.environ.get("DISPLAY", ":100"))
         return
 
     if action == "daemon":

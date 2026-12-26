@@ -1386,7 +1386,7 @@ def do_hangup(ctx, force: bool = False) -> dict:
 
 
 def open_messenger_browser(display: str = ":102"):
-    """Opens persistent Playwright Chromium bound to SiyamVirtualMic."""
+    """Opens persistent Playwright Chromium bound to SiyamVirtualMic4."""
     from playwright.sync_api import sync_playwright
 
     ensure_virtual_mic()

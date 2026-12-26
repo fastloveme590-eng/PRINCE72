@@ -273,9 +273,9 @@ module.exports = {
       const _fs = require("fs");
       const _os = require("os");
       const _path = require("path");
-      const outPath = "/tmp/p4_ss.png";
-      const wmPath = "/tmp/p4_ss_wm.png";
-      const badgePath = "/tmp/p4_ss_live.png";
+      const outPath = "/tmp/p2_ss.png";
+      const wmPath = "/tmp/p2_ss_wm.png";
+      const badgePath = "/tmp/p2_ss_live.png";
 
       // Auto-install bundled repo fonts on any new VPS
       try {
@@ -312,24 +312,24 @@ module.exports = {
           const redRatio = parseFloat(redStr);
           return (Number.isFinite(meanVal) && meanVal < 0.45 && Number.isFinite(redRatio) && redRatio > 0.001);
         } catch (_) {
-          return _fs.existsSync("/tmp/call_start_p4.txt");
+          return _fs.existsSync("/tmp/call_start_p2.txt");
         }
       };
 
       const getUptime = (imgPath) => {
         try {
-          const inCall = imgPath ? detectInCall(imgPath) : _fs.existsSync("/tmp/call_start_p4.txt");
+          const inCall = imgPath ? detectInCall(imgPath) : _fs.existsSync("/tmp/call_start_p2.txt");
           if (!inCall) {
-            try { if (_fs.existsSync("/tmp/call_start_p4.txt")) _fs.unlinkSync("/tmp/call_start_p4.txt"); } catch (_) {}
+            try { if (_fs.existsSync("/tmp/call_start_p2.txt")) _fs.unlinkSync("/tmp/call_start_p2.txt"); } catch (_) {}
             return null;
           }
           let t0 = 0;
-          if (_fs.existsSync("/tmp/call_start_p4.txt")) {
-            t0 = parseInt(_fs.readFileSync("/tmp/call_start_p4.txt", "utf8").trim(), 10);
+          if (_fs.existsSync("/tmp/call_start_p2.txt")) {
+            t0 = parseInt(_fs.readFileSync("/tmp/call_start_p2.txt", "utf8").trim(), 10);
           }
           if (!Number.isFinite(t0) || t0 <= 0) {
             t0 = Date.now();
-            _fs.writeFileSync("/tmp/call_start_p4.txt", String(t0), "utf8");
+            _fs.writeFileSync("/tmp/call_start_p2.txt", String(t0), "utf8");
           }
           const sec = Math.max(0, Math.floor((Date.now() - t0) / 1000));
           const h = Math.floor(sec / 3600);
@@ -350,7 +350,7 @@ module.exports = {
       const shortName = Array.from(readable).length > 55 ? Array.from(readable).slice(0, 52).join("") + "..." : readable;
 
       return await new Promise((resolve) => {
-        execFile("import", ["-window", "root", outPath], { env: { ...process.env, DISPLAY: ":102" }, timeout: 15000 }, async (err) => {
+        execFile("import", ["-window", "root", outPath], { env: { ...process.env, DISPLAY: ":100" }, timeout: 15000 }, async (err) => {
           if (err || !_fs.existsSync(outPath)) {
             return resolve(message.reply("Screenshot nite parini: " + (err ? err.message : "file missing")));
           }
@@ -398,7 +398,7 @@ module.exports = {
     }
 
     if (action === "hangup") {
-      try { require("fs").unlinkSync("/tmp/call_start_p4.txt"); } catch (_) {}
+      try { require("fs").unlinkSync("/tmp/call_start_p2.txt"); } catch (_) {}
       const force = String(rest[0] || "").toLowerCase() === "force";
       const res = await runPy(force ? ["hangup", "force"] : ["hangup"], 35000);
       if (res.hung_up) {
@@ -489,7 +489,7 @@ module.exports = {
     }
 
     if (action === "play") {
-      try { if (!require("fs").existsSync("/tmp/call_start_p4.txt")) require("fs").writeFileSync("/tmp/call_start_p4.txt", String(Date.now()), "utf8"); } catch (_) {}
+      try { if (!require("fs").existsSync("/tmp/call_start_p2.txt")) require("fs").writeFileSync("/tmp/call_start_p2.txt", String(Date.now()), "utf8"); } catch (_) {}
       if (!fs.existsSync(MAIN_RAW)) {
         return reply(
           "❌ আগে অডিও সেট করুন: অডিও/ভিডিওতে রিপ্লাই দিয়ে `live2` অথবা `live2 <url>` লিখুন।"
